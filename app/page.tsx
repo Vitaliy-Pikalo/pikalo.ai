@@ -38,7 +38,7 @@ export default function Home() {
   return (
     <>
       <section className="hero-section">
-        <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pt-14 pb-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:pt-24 lg:pb-24">
+        <div className="mx-auto grid max-w-6xl items-start gap-14 px-5 pt-12 pb-14 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:pt-16 lg:pb-20">
           <div className="hero-copy">
             <span className="eyebrow">
               <span className="h-1.5 w-1.5 rounded-full bg-stamp" /> A fresh start. A
@@ -47,9 +47,7 @@ export default function Home() {
             <h1 className="hero-title mt-7">
               New here?
               <br />
-              Make yourself
-              <br />
-              <em>at home.</em>
+              <em>Feel at home.</em>
             </h1>
             <p className="mt-7 max-w-[43ch] text-[17px] leading-[1.8] text-slate">
               U.S. taxes can feel like a whole new language. We help you understand your
