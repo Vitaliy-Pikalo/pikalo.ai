@@ -1,5 +1,7 @@
 # Pikalo
 
+Product polish and measurement: [quality and operations guide](docs/product-quality.md) · [December 4 live evaluation baseline](docs/quality-baseline-2026-12-04.md). Anonymous usage sharing is optional and off by default. Generate a bounded-window report with `npm run report:product -- --input logs.jsonl`.
+
 U.S. money, explained for your first years here. Pikalo is a financial education platform for international students, immigrants and first-time filers: taxes, investing and retirement accounts, with an IRS source next to every answer.
 
 ## What's here today

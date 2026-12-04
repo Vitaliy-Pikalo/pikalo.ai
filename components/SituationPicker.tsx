@@ -69,10 +69,10 @@ export default function SituationPicker() {
           {SITUATIONS.map((s) => (
             <label
               key={s.value}
-              className={`cursor-pointer rounded-md border px-4 py-3 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--focus)] ${
+              className={`cursor-pointer rounded-2xl border px-4 py-5 transition-colors has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--focus)] ${
                 situation === s.value
                   ? "border-ink bg-ink text-paper"
-                  : "border-field-line bg-surface hover:border-ink"
+                  : "border-line bg-paper hover:border-stamp"
               }`}
             >
               <input
@@ -104,7 +104,7 @@ export default function SituationPicker() {
               <li key={t.href}>
                 <Link
                   href={t.href}
-                  className="block rounded-lg border-l-4 border-ink bg-surface px-4 py-3 hover:bg-paper"
+                  className="block rounded-xl border border-line bg-paper px-5 py-4 hover:border-stamp hover:bg-stamp-soft"
                 >
                   <span className="block font-semibold">{t.title}</span>
                   <span className="block text-sm text-slate">{t.body}</span>

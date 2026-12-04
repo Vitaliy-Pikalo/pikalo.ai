@@ -40,6 +40,7 @@ export function MoneyField({
           $
         </span>
         <input
+          id={id}
           inputMode="decimal"
           placeholder="0"
           className={`${inputClass} pl-7`}
@@ -146,7 +147,7 @@ export function Verdict({
       <p aria-live="polite" aria-atomic="true" className="sr-only">
         {title}
       </p>
-      <div id={id} className={`rounded-lg border-l-4 px-5 py-4 ${TONE[tone]}`}>
+      <div id={id} className={`result-card border-l-4 px-6 py-6 ${TONE[tone]}`}>
         <h2 className="text-xl font-bold tracking-tight">{title}</h2>
         {children}
       </div>
@@ -197,9 +198,10 @@ export function Placeholder({ children }: { children: ReactNode }) {
 
 export function PageIntro({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <>
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-      <p className="mt-3 mb-10 max-w-[64ch] leading-relaxed text-slate">{children}</p>
-    </>
+    <div className="page-intro">
+      <p className="section-kicker mb-4">A little clarity, one step at a time</p>
+      <h1>{title}</h1>
+      <p className="mt-4 max-w-[64ch] leading-[1.8] text-slate">{children}</p>
+    </div>
   );
 }

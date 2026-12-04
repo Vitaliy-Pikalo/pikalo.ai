@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { TOOLS } from "@/lib/nav";
+import ThemeToggle from "@/components/ThemeToggle";
 
 /**
  * Supabase keeps the session in a readable `sb-<project>-auth-token` cookie.
@@ -124,8 +125,8 @@ export default function SiteHeader() {
     : { href: "/login?next=%2Faccount", label: "Log in" };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur supports-[backdrop-filter]:bg-paper/70 print:hidden">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/70 print:hidden">
+      <div className="mx-auto flex h-20 max-w-6xl items-center gap-6 px-4 sm:px-6">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2 text-lg font-bold tracking-tight"
@@ -163,16 +164,17 @@ export default function SiteHeader() {
           {!signedIn && (
             <Link
               href="/login?next=%2Faccount"
-              className="rounded-lg bg-ink px-4 py-2 text-[15px] font-semibold text-surface hover:opacity-90"
+              className="rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-surface hover:opacity-90"
             >
               Create free account
             </Link>
           )}
         </div>
 
+        <ThemeToggle />
         <Link
           href={account.href}
-          className="ml-auto rounded-lg border border-field-line px-3 py-1.5 text-[15px] font-semibold text-ink md:hidden"
+          className="rounded-lg border border-field-line px-3 py-1.5 text-[15px] font-semibold text-ink md:hidden"
         >
           {account.label}
         </Link>

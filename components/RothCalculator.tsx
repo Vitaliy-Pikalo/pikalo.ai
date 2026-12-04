@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { useToolUsage } from "@/lib/analytics/useToolUsage";
 import { checkRoth, ROTH_2026, type FilingStatus } from "@/lib/roth";
 import { formatUsd } from "@/lib/fica";
 import {
@@ -58,9 +59,14 @@ export default function RothCalculator({
     spouseCompensation: status === "married_joint" ? parseMoney(spouseComp) : undefined,
   });
 
+  const markStarted = useToolUsage(comp.trim() !== "" && output.result !== "invalid");
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
+      <form
+        className="calculator-form space-y-6"
+        onChange={markStarted}
+        onSubmit={(e) => e.preventDefault()}
+      >
         <MoneyField
           id={`${id}-comp`}
           label="Your 2026 taxable compensation"

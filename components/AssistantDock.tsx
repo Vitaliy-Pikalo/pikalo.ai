@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import AskBox from "@/components/AskBox";
 
 // Pages that already are the assistant, or where it would get in the way.
-const HIDDEN_ON = ["/ask", "/login", "/review"];
+const HIDDEN_ON = ["/ask", "/login", "/review", "/insights"];
 
 /**
  * "Ask Pikalo" on every page: a launcher bottom-right that opens a panel.
@@ -46,7 +46,7 @@ export default function AssistantDock() {
         role="dialog"
         aria-labelledby="assistant-title"
         hidden={!open}
-        className="fixed inset-x-3 bottom-20 z-40 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-xl border border-line bg-paper p-4 shadow-lg sm:inset-x-auto sm:right-6 sm:w-[26rem]"
+        className="fixed inset-x-3 bottom-20 z-40 max-h-[calc(100dvh-7rem)] overflow-y-auto answer-enter rounded-2xl border border-line bg-paper p-5 shadow-2xl sm:inset-x-auto sm:right-6 sm:w-[26rem]"
       >
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
@@ -73,7 +73,7 @@ export default function AssistantDock() {
         aria-expanded={open}
         aria-controls="assistant-panel"
         onClick={() => (open ? close() : setOpen(true))}
-        className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full bg-ink px-4 py-3 font-semibold text-surface shadow-lg hover:opacity-90 sm:right-6 sm:bottom-6"
+        className="fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full bg-ink px-5 py-3.5 font-semibold text-surface shadow-lg hover:opacity-90 sm:right-6 sm:bottom-6"
       >
         <svg
           aria-hidden="true"

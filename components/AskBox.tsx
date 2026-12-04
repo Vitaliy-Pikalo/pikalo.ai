@@ -1,6 +1,9 @@
 "use client";
 
 import { Fragment, useId, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
+import Arrow from "@/components/Arrow";
+import { trackUsage } from "@/lib/analytics/client";
 
 interface Citation {
   n: number;
@@ -10,6 +13,7 @@ interface Citation {
 }
 
 interface AskResponse {
+  requestId?: string;
   status: "answered" | "blocked" | "no_sources" | "error";
   answer: string;
   citations: Citation[];
@@ -32,7 +36,9 @@ const TOOL_LABELS: Record<string, string> = {
 /** Renders "[2]" markers as links to the matching source. */
 function withCitations(text: string, citations: Citation[]): ReactNode[] {
   const urls = new Map(citations.map((c) => [c.n, c.url]));
-  return text.split(/(\[\d{1,2}\])/g).map((part, i) => {
+  return text.split(/(\[\d{1,2}\]|\*\*[^*]+\*\*)/g).map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**"))
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
     const n = Number(part.match(/^\[(\d{1,2})\]$/)?.[1]);
     const url = urls.get(n);
     return url ? (
@@ -58,6 +64,7 @@ export default function AskBox({ variant = "page" }: { variant?: "page" | "panel
   const [result, setResult] = useState<AskResponse | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
 
   async function submit(e?: FormEvent, q = question) {
     e?.preventDefault();
@@ -67,15 +74,21 @@ export default function AskBox({ variant = "page" }: { variant?: "page" | "panel
     setError("");
     setResult(null);
     setAsked(text);
+    setFeedback(null);
+    trackUsage("ask_start");
     try {
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ question: text }),
+        signal: AbortSignal.timeout(55_000),
       });
       const body = await res.json();
       if (!res.ok) setError(body.error ?? "Something went wrong.");
-      else setResult(body);
+      else {
+        setResult(body);
+        trackUsage("ask_complete", body.requestId);
+      }
     } catch {
       setError("Couldn't reach Pikalo. Check your connection and try again.");
     } finally {
@@ -84,11 +97,8 @@ export default function AskBox({ variant = "page" }: { variant?: "page" | "panel
   }
 
   return (
-    <div className={panel ? "" : "max-w-[72ch]"}>
-      <form
-        onSubmit={submit}
-        className={panel ? "" : "rounded-lg border border-line bg-surface p-4"}
-      >
+    <div className={panel ? "" : "max-w-3xl"}>
+      <form onSubmit={submit} className={panel ? "" : "ask-composer"}>
         <label htmlFor={inputId} className="font-semibold">
           Your question
         </label>
@@ -99,7 +109,7 @@ export default function AskBox({ variant = "page" }: { variant?: "page" | "panel
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) submit(e);
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) submit(e);
           }}
           placeholder="e.g. Do I have to file anything if I had no income?"
           className="mt-2 w-full resize-y rounded-md border border-field-line bg-surface px-3 py-2 text-base text-ink placeholder:text-slate/60"
@@ -111,7 +121,7 @@ export default function AskBox({ variant = "page" }: { variant?: "page" | "panel
           <button
             type="submit"
             disabled={loading || !question.trim()}
-            className="rounded-md bg-ink px-4 py-2 font-semibold text-surface disabled:opacity-50"
+            className="button-primary disabled:opacity-50"
           >
             {loading ? "Checking IRS sources…" : "Ask"}
           </button>
@@ -121,7 +131,7 @@ export default function AskBox({ variant = "page" }: { variant?: "page" | "panel
       {!result && !loading && !error && (
         <div className="mt-6">
           <p className="text-sm font-semibold text-slate">Try one of these</p>
-          <ul className="mt-2 space-y-2">
+          <ul className={`mt-3 grid gap-3 ${panel ? "" : "sm:grid-cols-2"}`}>
             {(panel ? EXAMPLES.slice(0, 2) : EXAMPLES).map((ex) => (
               <li key={ex}>
                 <button
@@ -130,9 +140,10 @@ export default function AskBox({ variant = "page" }: { variant?: "page" | "panel
                     setQuestion(ex);
                     submit(undefined, ex);
                   }}
-                  className="text-left text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
+                  className="ask-example"
                 >
                   {ex}
+                  <Arrow className="h-4 w-4 shrink-0 text-stamp" />
                 </button>
               </li>
             ))}
@@ -141,14 +152,48 @@ export default function AskBox({ variant = "page" }: { variant?: "page" | "panel
       )}
 
       <div aria-live="polite" className="mt-8">
-        {loading && <p className="text-slate">Looking through IRS publications…</p>}
+        {loading && (
+          <div role="status" className="answer-card">
+            <p className="text-sm text-slate">Looking through IRS publications…</p>
+            <div className="mt-5 space-y-3" aria-hidden="true">
+              <div className="loading-bar w-full" />
+              <div className="loading-bar w-5/6" />
+              <div className="loading-bar w-3/5" />
+            </div>
+            <p className="mt-5 text-xs text-slate">
+              This can take a moment. Your numbers are checked before an answer is shown.
+            </p>
+          </div>
+        )}
         {error && (
-          <p className="rounded-md border border-amber bg-amber-soft px-4 py-3 text-amber">
-            {error}
-          </p>
+          <div className="rounded-xl border border-amber bg-amber-soft px-5 py-4">
+            <p className="text-amber">{error}</p>
+            <button
+              type="button"
+              className="mt-3 text-sm font-semibold underline underline-offset-4"
+              onClick={() => submit(undefined, asked)}
+            >
+              Try again
+            </button>
+            <p className="mt-4 text-sm text-slate">
+              You can still use the{" "}
+              <Link href="/check" className="underline">
+                residency checker
+              </Link>
+              ,{" "}
+              <Link href="/fica" className="underline">
+                FICA refund tool
+              </Link>
+              , and{" "}
+              <Link href="/roth" className="underline">
+                Roth calculator
+              </Link>
+              .
+            </p>
+          </div>
         )}
         {result && (
-          <article>
+          <article className="answer-card answer-enter">
             <p className="text-sm text-slate">You asked: {asked}</p>
             {result.status !== "answered" && (
               <p className="mt-3 rounded-md border border-amber bg-amber-soft px-4 py-3 text-amber">
@@ -182,6 +227,7 @@ export default function AskBox({ variant = "page" }: { variant?: "page" | "panel
                       <span className="text-slate">[{c.n}]</span>{" "}
                       <a
                         href={c.url}
+                        onClick={() => trackUsage("source_open", result.requestId)}
                         className="underline underline-offset-2 hover:text-stamp"
                       >
                         {c.title}
@@ -190,6 +236,33 @@ export default function AskBox({ variant = "page" }: { variant?: "page" | "panel
                     </li>
                   ))}
                 </ol>
+              </div>
+            )}
+            {result.status === "answered" && (
+              <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-xs text-slate">
+                <span>Was this helpful?</span>
+                {feedback ? (
+                  <span role="status">Thanks for letting us know.</span>
+                ) : (
+                  <>
+                    {["Yes", "Not quite"].map((label) => (
+                      <button
+                        key={label}
+                        type="button"
+                        className="rounded-full border border-line px-3 py-1.5 hover:border-stamp hover:bg-stamp-soft"
+                        onClick={() => {
+                          setFeedback(label);
+                          trackUsage(
+                            label === "Yes" ? "answer_helpful" : "answer_unhelpful",
+                            result.requestId,
+                          );
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </>
+                )}
               </div>
             )}
           </article>

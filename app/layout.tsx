@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import Link from "next/link";
 import AssistantDock from "@/components/AssistantDock";
 import SiteHeader from "@/components/SiteHeader";
+import UsagePreferences from "@/components/UsagePreferences";
 import { TOOLS } from "@/lib/nav";
 import "./globals.css";
 
@@ -25,10 +26,30 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${publicSans.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${publicSans.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{var t=localStorage.getItem("pikalo:appearance");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}',
+          }}
+        />
+      </head>
       <body className="flex min-h-full flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:p-3"
+        >
+          Skip to content
+        </a>
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" className="flex-1">
+          {children}
+        </main>
         <footer className="mt-16 border-t border-line bg-surface print:hidden">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-12 pb-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
             <div>
@@ -46,6 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 </a>{" "}
                 or ask your school&apos;s international office.
               </p>
+              <UsagePreferences />
             </div>
             <FooterList
               title="Calculators"

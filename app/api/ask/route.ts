@@ -1,5 +1,5 @@
 import { ask } from "@/lib/assistant/ask";
-import { createAskHandler } from "@/lib/assistant/api";
+import { atStage, createAskHandler } from "@/lib/assistant/api";
 import { converse, embedQuery } from "@/lib/assistant/embed-client";
 import { retrievePassages } from "@/lib/assistant/retrieval";
 import { hitRateLimit } from "@/lib/assistant/rate-limit";
@@ -15,10 +15,13 @@ const tools = createMcpToolRunner();
 export const POST = createAskHandler({
   run: (question) =>
     ask(question, {
-      embed: (text) => embedQuery(text),
-      retrieve: (embedding) => retrievePassages(embedding),
-      converse: (req) => converse(req),
-      tools,
+      embed: (text) => atStage("embedding", () => embedQuery(text)),
+      retrieve: (embedding) => atStage("retrieval", () => retrievePassages(embedding)),
+      converse: (req) => atStage("model", () => converse(req)),
+      tools: {
+        specs: () => atStage("tools", () => tools.specs()),
+        call: (name, input) => atStage("tools", () => tools.call(name, input)),
+      },
       modelId: MODEL_ID,
     }),
   record: (item) => recordWithheld(item),

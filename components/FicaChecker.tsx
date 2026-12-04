@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { useToolUsage } from "@/lib/analytics/useToolUsage";
 import Link from "next/link";
 import RefundPacket from "@/components/RefundPacket";
 import SaveBar from "@/components/SaveBar";
@@ -77,11 +78,16 @@ export default function FicaChecker({
     statusChanged,
   });
   const awaiting = isStudent && ss.trim() === "" && medicare.trim() === "";
+  const markStarted = useToolUsage(!awaiting && output.result !== "invalid");
 
   return (
     <>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <form className="space-y-7" onSubmit={(e) => e.preventDefault()}>
+        <form
+          className="calculator-form space-y-7"
+          onChange={markStarted}
+          onSubmit={(e) => e.preventDefault()}
+        >
           <RadioGroup
             legend={`Your visa in ${taxYear}`}
             name={`${id}-visa`}

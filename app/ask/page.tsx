@@ -12,10 +12,9 @@ export default function AskPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6">
       <PageIntro title="Ask Pikalo">
-        Ask about U.S. taxes in plain words. Answers come only from IRS publications and
-        link to them, and any number about your situation comes from a tested calculator,
-        not the AI. If an answer can&apos;t be checked against a source, Pikalo won&apos;t
-        show it.
+        No need to know the right terminology. Ask about residency, a FICA refund, or your
+        Roth IRA in your own words. You&apos;ll get IRS source links and calculator-backed
+        figures where supported. If a check fails, we&apos;ll say so.
       </PageIntro>
       <AskBox />
     </div>
