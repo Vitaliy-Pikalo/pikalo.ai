@@ -10,11 +10,8 @@
  */
 
 import { checkProvenance, extractNumbers } from "@/lib/assistant/provenance";
-import {
-  explicitToolInput,
-  retrievalQuestion,
-  sharedRothAmount,
-} from "@/lib/assistant/question-facts";
+import { studentFilingGuidance } from "@/lib/assistant/student-filing";
+import { explicitToolInput, sharedRothAmount } from "@/lib/assistant/question-facts";
 import type {
   ContentBlock,
   ConverseMessage,
@@ -158,6 +155,17 @@ export async function ask(question: string, deps: AskDeps): Promise<AskResult> {
   if (!q || q.length > MAX_QUESTION_CHARS)
     throw new Error("question must be 1–1000 characters");
 
+  const guidance = studentFilingGuidance(q);
+  if (guidance)
+    return {
+      status: "answered",
+      ...guidance,
+      toolCalls: [],
+      unsupported: [],
+      model: "curated-irs-guidance-v1",
+      usage: { inputTokens: 0, outputTokens: 0 },
+    };
+
   const usage = { inputTokens: 0, outputTokens: 0 };
   const toolCalls: ToolCallRecord[] = [];
   const result = (
@@ -177,7 +185,7 @@ export async function ask(question: string, deps: AskDeps): Promise<AskResult> {
     ...(draft !== undefined ? { draft } : {}),
   });
 
-  const passages = await deps.retrieve(await deps.embed(retrievalQuestion(q)));
+  const passages = await deps.retrieve(await deps.embed(q));
   const toolSpecs = await deps.tools.specs();
   const toolMentioned =
     /roth|ira|fica|social security|medicare|resident|days|substantial presence/i.test(q);

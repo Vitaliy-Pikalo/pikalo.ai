@@ -55,12 +55,3 @@ export function explicitToolInput(
     ? input
     : { ...input, taxableCompensation: amount, modifiedAgi: amount };
 }
-
-export function retrievalQuestion(question: string): string {
-  const student = /\binternational student\b|\b[FJMQ]-?1\b/i.test(question);
-  const noIncome =
-    /\bno\s+(?:u\.?s\.?\s+)?income\b|\bwithout\s+(?:any\s+)?income\b/i.test(question);
-  return student && noIncome
-    ? `${question}\nRelevant IRS topic: Form 8843 filing for an exempt international student with no income; informational statement versus income tax return.`
-    : question;
-}
