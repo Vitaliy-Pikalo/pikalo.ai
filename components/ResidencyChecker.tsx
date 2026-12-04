@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { useToolUsage } from "@/lib/analytics/useToolUsage";
 import {
   checkResidency,
   daysInYear,
@@ -91,6 +92,7 @@ export default function ResidencyChecker({
   // Don't show a verdict until the current-year days are filled in.
   const awaitingInput = needsDays && days.current.trim() === "";
   const invalid = output.result === "invalid";
+  const markStarted = useToolUsage(!awaitingInput && !invalid);
 
   const dayFields = [
     { key: "current" as const, year: taxYear },
@@ -103,7 +105,11 @@ export default function ResidencyChecker({
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <form className="space-y-7" onSubmit={(e) => e.preventDefault()}>
+      <form
+        className="calculator-form space-y-7"
+        onChange={markStarted}
+        onSubmit={(e) => e.preventDefault()}
+      >
         <fieldset>
           <legend className="font-semibold">What was your status in {taxYear}?</legend>
           <div className="mt-3 space-y-2">
@@ -315,7 +321,7 @@ function Result({
       <p aria-live="polite" aria-atomic="true" className="sr-only">
         {verdict.title}
       </p>
-      <div id={resultId} className={`rounded-lg border-l-4 px-5 py-4 ${verdict.tone}`}>
+      <div id={resultId} className={`result-card border-l-4 px-6 py-6 ${verdict.tone}`}>
         <h2 className="text-xl font-bold tracking-tight">{verdict.title}</h2>
         {verdict.body && <p className="mt-2 leading-relaxed">{verdict.body}</p>}
         {output.result !== "citizen" && (

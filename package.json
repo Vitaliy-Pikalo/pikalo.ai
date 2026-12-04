@@ -13,6 +13,7 @@
     "mcp": "tsx mcp/stdio.mts",
     "eval": "tsx evals/run.mts",
     "eval:assistant": "tsx evals/assistant.mts",
+    "report:product": "tsx scripts/product-report.mts",
     "service:answer": "tsx services/answer-api/server.mts",
     "service:mcp": "tsx services/mcp-calc/server.mts",
     "test:services": "vitest run tests/services.test.ts"

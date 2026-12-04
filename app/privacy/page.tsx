@@ -19,7 +19,7 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6">
       <PageIntro title="Privacy">
         Pikalo is built to help with money questions without collecting the details that
-        make people targets. Last updated November 6, 2026.
+        make people targets. Last updated December 4, 2026.
       </PageIntro>
 
       <div className="max-w-[72ch]">
@@ -39,6 +39,10 @@ export default function PrivacyPage() {
             unless the answer is held back for review (below).
           </li>
           <li>We don&apos;t sell data, show ads or use tracking cookies.</li>
+          <li>
+            Anonymous usage sharing is off by default. You can enable it for this tab
+            using the checkbox in the footer and turn it off at any time.
+          </li>
         </ul>
 
         <h2 className={h2}>What we collect and why</h2>
@@ -70,6 +74,17 @@ export default function PrivacyPage() {
             ran, how long it took and how many model tokens it used. Never the text of
             your question. When an answer is held back, the log keeps a few words of the
             AI&apos;s draft around the number it couldn&apos;t verify.
+          </li>
+          <li>
+            <strong>Optional usage sharing:</strong> if enabled, we log which tool pages
+            you visit, whether you start and see a result, source-link clicks and
+            helpfulness votes. A random identifier in tab session storage groups these
+            events for this visit. We never include calculator values, question text,
+            email, full URLs or account IDs in these events. Closing the tab ends the
+            visit. Do Not Track and Global Privacy Control disable sending. These events
+            follow the hosting provider&apos;s runtime-log retention; exporting logs
+            creates a separate copy that the operator must delete after 30 days. This does
+            not measure returning users across visits.
           </li>
           <li>
             <strong>Abuse limits:</strong> to limit how many questions one device can ask,

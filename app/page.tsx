@@ -1,141 +1,225 @@
 import Link from "next/link";
+import Arrow from "@/components/Arrow";
 import SituationPicker from "@/components/SituationPicker";
 import W2Example from "@/components/W2Example";
 import WaitlistForm from "@/components/WaitlistForm";
 
-const SOURCES = [
-  { label: "Publication 519", href: "https://www.irs.gov/publications/p519" },
-  { label: "Publication 901", href: "https://www.irs.gov/publications/p901" },
-  { label: "Publication 590-A", href: "https://www.irs.gov/publications/p590a" },
-  { label: "Form 8843", href: "https://www.irs.gov/forms-pubs/about-form-8843" },
-  { label: "Form 843", href: "https://www.irs.gov/instructions/i843" },
+const TOOLS = [
+  {
+    n: "01",
+    href: "/check",
+    title: "Know where you stand.",
+    label: "Tax residency",
+    body: "Resident or nonresident? Understand which rules apply to you before you file.",
+    tag: "Start here",
+    icon: "◎",
+  },
+  {
+    n: "02",
+    href: "/fica",
+    title: "Check what’s yours.",
+    label: "FICA refund",
+    body: "Find out whether Social Security and Medicare taxes were withheld when they shouldn’t have been.",
+    tag: "Have your W-2 handy",
+    icon: "↗",
+  },
+  {
+    n: "03",
+    href: "/roth",
+    title: "Plan a little ahead.",
+    label: "Roth IRA",
+    body: "See your 2026 contribution limit, with the income and filing rules explained along the way.",
+    tag: "Look ahead",
+    icon: "◷",
+  },
 ];
-
-const CHECKS = [
-  {
-    title: "Numbers come from calculators, not guesses",
-    body: "When your question has your own figures, the answer has to come from Pikalo's residency, FICA or Roth calculator. Those run the IRS rules as code, with tests at every threshold.",
-  },
-  {
-    title: "Every figure is traced to a source",
-    body: "Each dollar amount, percentage and day count in an answer must appear in the IRS passage or calculator result it came from. Each answer links the IRS pages it used.",
-  },
-  {
-    title: "Unverified answers aren't shown",
-    body: "If a check fails, you see that the answer was held back instead of a confident wrong number. A person reviews what went wrong.",
-  },
-];
-
-const btn = "inline-flex items-center justify-center rounded-lg px-5 py-3 font-semibold";
 
 export default function Home() {
   return (
     <>
-      <section className="mx-auto grid max-w-6xl items-center gap-16 px-4 pt-14 pb-20 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:pt-24 lg:pb-28">
-        <div>
-          <h1 className="max-w-[16ch] text-[2.6rem] leading-[1.04] font-bold tracking-[-0.03em] sm:text-6xl">
-            U.S. taxes, explained for people who just got here.
-          </h1>
-          <p className="mt-6 max-w-[54ch] text-lg leading-relaxed text-slate">
-            Find out if you&apos;re a resident for taxes, spot Social Security tax your
-            employer shouldn&apos;t have taken, and get answers that link the IRS page
-            they came from. Free, and no SSN needed.
-          </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link href="/fica" className={`${btn} bg-ink text-surface hover:opacity-90`}>
-              Check my W-2 for a refund
-            </Link>
-            <Link
-              href="/ask"
-              className={`${btn} border border-field-line bg-surface text-ink hover:border-ink`}
-            >
-              Ask a tax question
-            </Link>
+      <section className="hero-section">
+        <div className="mx-auto grid max-w-6xl items-start gap-14 px-5 pt-12 pb-14 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:pt-16 lg:pb-20">
+          <div className="hero-copy">
+            <span className="eyebrow">
+              <span className="h-1.5 w-1.5 rounded-full bg-stamp" /> A fresh start. A
+              clearer picture.
+            </span>
+            <h1 className="hero-title mt-7">
+              New here?
+              <br />
+              <em>Feel at home.</em>
+            </h1>
+            <p className="mt-7 max-w-[43ch] text-[17px] leading-[1.8] text-slate">
+              U.S. taxes can feel like a whole new language. We help you understand your
+              status, check for a refund, and take your next step with confidence.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="#start" className="button-primary">
+                Find my starting point <Arrow />
+              </Link>
+              <Link href="/ask" className="button-secondary">
+                Ask Pikalo <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
+            <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate">
+              <span>✓ Free to use</span>
+              <span>✓ No SSN needed</span>
+              <span>✓ IRS sources included</span>
+            </p>
           </div>
-        </div>
-        <div>
           <W2Example />
         </div>
       </section>
 
       <section aria-label="Sources" className="border-y border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 sm:px-6 md:flex-row md:items-center md:gap-8">
-          <p className="shrink-0 text-sm font-semibold">
-            Built on the IRS&apos;s own rules
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-5 px-5 py-6 sm:px-6">
+          <p className="text-xs font-semibold tracking-wide text-slate">
+            A clear answer starts with a reliable source.
           </p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate">
-            {SOURCES.map((s) => (
-              <li key={s.href}>
-                <a href={s.href} className="hover:text-ink hover:underline">
-                  {s.label}
-                </a>
-              </li>
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-slate">
+            {[
+              {
+                label: "IRS Publication 519",
+                url: "https://www.irs.gov/publications/p519",
+              },
+              {
+                label: "IRS Publication 590-A",
+                url: "https://www.irs.gov/publications/p590a",
+              },
+              { label: "IRS Form 843", url: "https://www.irs.gov/instructions/i843" },
+            ].map((s) => (
+              <a
+                key={s.url}
+                href={s.url}
+                className="inline-flex items-center gap-1.5 hover:text-stamp"
+              >
+                {s.label} <span aria-hidden="true">↗</span>
+              </a>
             ))}
-          </ul>
+          </div>
         </div>
       </section>
 
-      <section id="start" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
-        <h2 className="max-w-[24ch] text-3xl font-bold tracking-tight sm:text-4xl">
-          Start with your situation
-        </h2>
-        <p className="mt-3 mb-10 max-w-[60ch] leading-relaxed text-slate">
-          The rules depend on your visa and how long you&apos;ve been here. Pick the one
-          that fits and see the tools and mistakes that matter for you.
-        </p>
-        <SituationPicker />
+      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <p className="section-kicker">Less guesswork. More clarity.</p>
+            <h2 className="section-title mt-3">Small steps. Real peace of mind.</h2>
+          </div>
+          <p className="max-w-[31ch] text-sm leading-relaxed text-slate">
+            Simple tools for the questions you didn’t know who to ask.
+          </p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {TOOLS.map((t) => (
+            <Link key={t.href} href={t.href} className="tool-card group">
+              <div className="flex items-center justify-between">
+                <span className="tool-icon" aria-hidden="true">
+                  {t.icon}
+                </span>
+                <span className="text-xs text-slate">{t.n} /</span>
+              </div>
+              <p className="mt-8 text-xs font-semibold text-stamp">{t.label}</p>
+              <h3 className="mt-2 text-xl font-semibold tracking-tight">{t.title}</h3>
+              <p className="mt-3 text-sm leading-[1.8] text-slate">{t.body}</p>
+              <div className="mt-7 flex items-center justify-between border-t border-line pt-4">
+                <span className="text-xs text-slate">{t.tag}</span>
+                <Arrow className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
 
-      <section className="bg-ink text-paper">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.6fr]">
+      <section id="start" className="scroll-mt-24 border-y border-line bg-surface">
+        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
+          <p className="section-kicker">Your story matters</p>
+          <h2 className="section-title mt-3">Let’s start with you.</h2>
+          <p className="mt-4 mb-9 max-w-[54ch] leading-relaxed text-slate">
+            Different paths come with different rules. Choose what sounds like you, and
+            we’ll point you in the right direction.
+          </p>
+          <SituationPicker />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:py-24">
+        <div className="trust-panel grid gap-12 p-7 sm:p-12 lg:grid-cols-2">
           <div>
-            <h2 className="max-w-[16ch] text-3xl font-bold tracking-tight sm:text-4xl">
-              Built to not make up numbers
+            <p className="section-kicker">Meet your guide</p>
+            <h2 className="section-title mt-4">
+              A question is always
+              <br />a good place to start.
             </h2>
-            <p className="mt-4 max-w-[44ch] leading-relaxed text-paper/75">
-              A wrong tax figure costs real money. Every answer from the assistant goes
-              through three checks before you see it.
+            <p className="mt-5 max-w-[42ch] text-sm leading-[1.9] text-slate">
+              Ask in your own words. Pikalo looks through IRS publications, uses
+              calculators for your figures, and links the sources so you can check them
+              yourself.
             </p>
-            <Link
-              href="/ask"
-              className={`${btn} mt-8 bg-paper text-ink hover:opacity-90`}
-            >
-              Try the assistant
+            <Link href="/ask" className="button-primary mt-7">
+              Let’s talk it through <Arrow />
             </Link>
           </div>
-          <ul className="grid gap-px overflow-hidden rounded-xl bg-paper/15 sm:grid-cols-3 lg:grid-cols-1">
-            {CHECKS.map((c) => (
-              <li key={c.title} className="bg-ink p-6">
-                <h3 className="font-semibold">{c.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-paper/70">{c.body}</p>
-              </li>
+          <div className="space-y-5">
+            {[
+              {
+                n: "01",
+                title: "Sources you can open",
+                body: "Follow the IRS links behind an answer and read the original guidance.",
+              },
+              {
+                n: "02",
+                title: "Calculations you can check",
+                body: "Purpose-built calculators handle your numbers using the rules they support.",
+              },
+              {
+                n: "03",
+                title: "Room to say “I’m not sure”",
+                body: "When a check fails, Pikalo holds the draft back and points you toward a useful next step.",
+              },
+            ].map((c) => (
+              <div
+                className="flex gap-4 border-b border-line pb-5 last:border-0 last:pb-0"
+                key={c.n}
+              >
+                <span className="pt-1 text-xs font-medium text-stamp">{c.n}</span>
+                <div>
+                  <h3 className="text-sm font-semibold">{c.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate">{c.body}</p>
+                </div>
+              </div>
             ))}
-          </ul>
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">Answer once</h2>
-          <p className="mt-3 max-w-[48ch] leading-relaxed text-slate">
-            Make a free account and save your visa, days in the U.S. and W-2 boxes. Every
-            calculator fills itself in, and My Pikalo shows what each one still needs.
-            Sign-in is a link by email, with no password.
+      <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-12 sm:px-6 lg:grid-cols-2">
+        <div className="rounded-3xl border border-line bg-surface p-7 sm:p-9">
+          <p className="section-kicker">A place to pick up where you left off</p>
+          <h2 className="mt-4 text-2xl font-semibold tracking-tight">
+            Your details. Your next step.
+          </h2>
+          <p className="mt-4 text-sm leading-[1.8] text-slate">
+            Save the answers you choose to share and prefill your calculators next time.
+            Sign in with an email link. Stay in control of what you keep.
           </p>
           <Link
             href="/login?next=%2Faccount"
-            className={`${btn} mt-8 bg-ink text-surface hover:opacity-90`}
+            className="mt-6 inline-flex items-center gap-3 text-sm font-semibold"
           >
-            Create free account
+            Create your free account <Arrow />
           </Link>
         </div>
         <div
           id="waitlist"
-          className="scroll-mt-20 rounded-xl border border-line bg-surface p-6"
+          className="scroll-mt-24 rounded-3xl border border-line p-7 sm:p-9"
         >
-          <h2 className="text-xl font-bold tracking-tight">Get tax-season reminders</h2>
-          <p className="mt-2 mb-6 leading-relaxed text-slate">
-            One email when W-2s arrive and one before the April deadline.
+          <p className="section-kicker">One less thing to remember</p>
+          <h2 className="mt-4 text-2xl font-semibold tracking-tight">
+            A heads-up for tax season.
+          </h2>
+          <p className="mt-3 mb-6 text-sm leading-relaxed text-slate">
+            Get occasional updates and reminders from Pikalo.
           </p>
           <WaitlistForm />
         </div>

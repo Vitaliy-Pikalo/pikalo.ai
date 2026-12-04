@@ -87,6 +87,7 @@ export function createAskHandler(deps: AskHandlerDeps) {
     }
 
     const started = now();
+    const requestId = crypto.randomUUID();
     try {
       const r = await deps.run(question);
       if (r.status === "blocked" && deps.record) {
@@ -107,6 +108,8 @@ export function createAskHandler(deps: AskHandlerDeps) {
       console.log(
         JSON.stringify({
           event: "ask",
+          requestId,
+          timestamp: new Date().toISOString(),
           status: r.status,
           model: r.model,
           questionChars: question.length,
@@ -120,17 +123,45 @@ export function createAskHandler(deps: AskHandlerDeps) {
         }),
       );
       return Response.json({
+        requestId,
         status: r.status,
         answer: r.answer,
         citations: r.citations,
         tools: r.toolCalls.map(({ name, ok, output }) => ({ name, ok, output })),
       });
     } catch (e) {
-      console.error(JSON.stringify({ event: "ask_failed", error: String(e) }));
+      console.error(
+        JSON.stringify({
+          event: "ask_failed",
+          requestId,
+          timestamp: new Date().toISOString(),
+          stage: e instanceof PipelineFailure ? e.stage : "unknown",
+          ms: now() - started,
+        }),
+      );
       return Response.json(
         { error: "The assistant is unavailable right now. Please try again shortly." },
         { status: 503 },
       );
     }
   };
+}
+
+export class PipelineFailure extends Error {
+  constructor(public readonly stage: "embedding" | "retrieval" | "model" | "tools") {
+    super(`Assistant ${stage} unavailable`);
+    this.name = "PipelineFailure";
+  }
+}
+
+/** Preserve the failure boundary without logging provider errors or user text. */
+export async function atStage<T>(
+  stage: PipelineFailure["stage"],
+  run: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await run();
+  } catch {
+    throw new PipelineFailure(stage);
+  }
 }
