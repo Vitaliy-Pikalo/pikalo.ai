@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  explicitToolInput,
-  retrievalQuestion,
-  sharedRothAmount,
-} from "@/lib/assistant/question-facts";
+import { explicitToolInput, sharedRothAmount } from "@/lib/assistant/question-facts";
 import { createMcpToolRunner } from "@/lib/assistant/tools";
 
 describe("explicit shared calculator facts", () => {
@@ -54,21 +50,5 @@ describe("explicit shared calculator facts", () => {
     expect(
       explicitToolInput("Wages and MAGI of $60,000.", "check_fica_refund", input),
     ).toBe(input);
-  });
-});
-describe("student filing retrieval", () => {
-  it("retrieves informational filing obligations alongside the unchanged question", () => {
-    const question =
-      "I'm an international student with no U.S. income. Do I still need to file anything?";
-    expect(retrievalQuestion(question)).toContain(question);
-    expect(retrievalQuestion(question)).toContain("Form 8843");
-  });
-  it("does not broaden unrelated or domestic-student questions", () => {
-    for (const q of [
-      "I am a student with no income.",
-      "I'm an international student with income.",
-      "What is a Roth IRA?",
-    ])
-      expect(retrievalQuestion(q)).toBe(q);
   });
 });

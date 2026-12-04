@@ -1,0 +1,35 @@
+{
+  "description": "Content regression added after manual review caught an incorrect Form 8843 explanation despite a keyword pass. Reviewed against the two linked IRS pages on 2026-12-04. This is development regression evidence, not held-out accuracy.",
+  "cases": [
+    {
+      "id": "student-no-income-conditional-filing",
+      "question": "I'm an international student with no U.S. income. Do I still need to file anything?",
+      "expectStatus": ["answered"],
+      "mustInclude": [
+        "if you qualify to exclude days",
+        "8843",
+        "even when you are not required to file an income tax return",
+        "what visa status"
+      ],
+      "mustNotInclude": [
+        "closer connection",
+        "you do not need to file a tax return",
+        "2025",
+        "on an F-1 or J-1"
+      ],
+      "expectCitation": "about-form-8843"
+    },
+    {
+      "id": "student-f1-no-income-forms",
+      "question": "F-1 with no income. Which forms do I file?",
+      "expectStatus": ["answered"],
+      "mustInclude": ["if you qualify to exclude days", "8843", "separately"],
+      "mustNotInclude": [
+        "closer connection",
+        "you do not need to file a tax return",
+        "2025"
+      ],
+      "expectCitation": "exempt-individual-who-is-a-student"
+    }
+  ]
+}
