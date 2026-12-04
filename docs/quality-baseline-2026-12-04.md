@@ -22,3 +22,13 @@ The candidate prompt now clarifies that an explicitly shared amount applies to b
 This suite is now exposed to development and must be treated as regression evidence after the prompt edit. Future claims of independent held-out performance need a new frozen suite. Do not call a successful rerun of this suite independent validation. Source URLs and numeric checks also do not establish human-audited citation support.
 
 The hosting account's available 30-minute log query was empty before these synthetic evaluations. The connected Supabase account did not include Pikalo's actual project (`yxeqxfvbifvlqquvtxmq`). No active-user totals, retention, guard false-positive rates, production latency percentiles, or costs were inferred from that absence.
+
+## Production follow-up — December 4, 2026
+
+The UI and initial prompt change shipped to `https://pikalo.org` at merge `df617f086f1ad930ab9a10b455847cd3f9d4980d`. Through the actual production gateway, the frozen six-case suite passed **6/6**. This is now a regression suite because its failure informed the prompt change. The original eleven-case regression suite passed **9/11**, exposing two additional issues: a shared wages/MAGI amount lost its compensation field, and the no-income international-student answer omitted Form 8843.
+
+The follow-up preserves explicitly shared dollar amounts at the Roth tool boundary, refuses ambiguous or conflicting amounts, and expands retrieval toward the informational filing obligation for international students with no income. Answers must still condition Form 8843 guidance on exempt-individual status and cite the retrieved IRS guidance. The unchanged live suites are required after deployment; local unit tests alone do not establish provider behavior.
+
+The production usage endpoint accepted a synthetic opt-in event and emitted its allowlisted event record in Vercel logs. The QA session ID is `a5843fc5-e1c4-4ce5-965a-9d81e72bdd19`; exclude it and evaluation requests from visitor measurements. No genuine visitor count or retention rate is established by this check. Runtime logs have short plan-dependent retention; the current collector is not a durable analytics store. The production review aggregate could not be read because the connected Supabase account denied permission.
+
+The live site was visually checked in the browser at phone width, including the mobile menu and the Roth catch-up calculator. Root overflow checks passed at 320, 390, 768 and 1280 viewport widths, and no browser console errors were observed during those interactions.

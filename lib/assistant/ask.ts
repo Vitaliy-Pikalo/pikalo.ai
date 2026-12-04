@@ -10,6 +10,11 @@
  */
 
 import { checkProvenance, extractNumbers } from "@/lib/assistant/provenance";
+import {
+  explicitToolInput,
+  retrievalQuestion,
+  sharedRothAmount,
+} from "@/lib/assistant/question-facts";
 import type {
   ContentBlock,
   ConverseMessage,
@@ -70,6 +75,7 @@ Rules:
   Copy every fact the user gave into the tool input. For a general question (no personal numbers), answer from the sources and do not call a tool.
 - Do not ask again for a fact already supplied. A single amount explicitly shared by two labels (for example, "$60,000 wages and modified AGI") applies to both fields. An age stated at the end of the tax year is sufficient to choose the calculator's age-50-or-older flag. Call the calculator with those supplied facts rather than requesting the same information again.
 - If a tool needs details the user didn't give, ask for them briefly instead of guessing.
+- For international students with no income, distinguish an income tax return from an informational statement. Explain Form 8843 when supported by the retrieved IRS guidance, condition the explanation on exempt-individual status, and do not assume that no income means no paperwork.
 - Cite sources inline as [1], [2] after the sentence they support.
 - Plain language, short paragraphs, under 180 words. Explain terms like "nonresident alien" when you use them.
 - Write only the final answer for the user. Never include your reasoning, notes or <thinking> tags.
@@ -85,7 +91,12 @@ function userPrompt(question: string, passages: Passage[]): string {
   const sources = passages
     .map((p, i) => `[${i + 1}] ${p.doc_title} — ${p.section}\n${p.content}`)
     .join("\n\n");
-  return `IRS sources:\n\n${sources || "(none found)"}\n\nQuestion: ${question}`;
+  const shared = sharedRothAmount(question);
+  const facts =
+    shared === null
+      ? ""
+      : `\nExplicit shared amount copied from the question: taxableCompensation=${shared}; modifiedAgi=${shared}. Other required facts must still come from the question.`;
+  return `IRS sources:\n\n${sources || "(none found)"}\n\nQuestion: ${question}${facts}`;
 }
 
 /** Some models (Nova) emit <thinking>…</thinking> notes; users never see them. */
@@ -166,7 +177,7 @@ export async function ask(question: string, deps: AskDeps): Promise<AskResult> {
     ...(draft !== undefined ? { draft } : {}),
   });
 
-  const passages = await deps.retrieve(await deps.embed(q));
+  const passages = await deps.retrieve(await deps.embed(retrievalQuestion(q)));
   const toolSpecs = await deps.tools.specs();
   const toolMentioned =
     /roth|ira|fica|social security|medicare|resident|days|substantial presence/i.test(q);
@@ -201,8 +212,9 @@ export async function ask(question: string, deps: AskDeps): Promise<AskResult> {
       for (const block of r.output.message.content) {
         if (!("toolUse" in block)) continue;
         const { toolUseId, name, input } = block.toolUse;
-        const out = await deps.tools.call(name, input);
-        toolCalls.push({ name, input, ok: out.ok, output: out.output });
+        const suppliedInput = explicitToolInput(q, name, input);
+        const out = await deps.tools.call(name, suppliedInput);
+        toolCalls.push({ name, input: suppliedInput, ok: out.ok, output: out.output });
         results.push({
           toolResult: {
             toolUseId,
