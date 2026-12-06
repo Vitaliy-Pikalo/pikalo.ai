@@ -13,6 +13,17 @@ const row: UsageRecord = {
 const writer = () => vi.fn().mockResolvedValue({ url: "https://private.example/test" });
 
 describe("private consented usage archive", () => {
+  it("keeps preview and development events out of the production archive", async () => {
+    const write = writer();
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("BLOB_READ_WRITE_TOKEN", "synthetic-test-token");
+    try {
+      expect(await persistUsage(row, { write })).toBe(false);
+      expect(write).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
   it("stores validated records privately with expiry and unique names", async () => {
     const write = writer();
     const log = vi.fn();

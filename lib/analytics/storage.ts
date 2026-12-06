@@ -15,7 +15,8 @@ export async function persistUsage(
 ): Promise<boolean> {
   const configured =
     options.configured ??
-    Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+    (process.env.VERCEL_ENV === "production" &&
+      Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID));
   if (!configured) return false;
   const { kind, timestamp, ...event } = row;
   const parsed = parseUsage(event);
