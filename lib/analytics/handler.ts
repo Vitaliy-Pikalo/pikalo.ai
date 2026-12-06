@@ -1,7 +1,9 @@
-import { parseUsage } from "./events";
+import { parseUsage, type UsageEvent } from "./events";
+
+export type UsageRecord = UsageEvent & { kind: "usage"; timestamp: string };
 
 export function createUsageHandler(
-  log: (value: unknown) => void = (v) => console.log(JSON.stringify(v)),
+  log: (value: UsageRecord) => void = (v) => console.log(JSON.stringify(v)),
 ) {
   const hits = new Map<string, { count: number; at: number }>();
   return async (request: Request) => {

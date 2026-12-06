@@ -19,7 +19,7 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6">
       <PageIntro title="Privacy">
         Pikalo is built to help with money questions without collecting the details that
-        make people targets. Last updated December 4, 2026.
+        make people targets. Last updated December 6, 2026.
       </PageIntro>
 
       <div className="max-w-[72ch]">
@@ -81,10 +81,11 @@ export default function PrivacyPage() {
             helpfulness votes. A random identifier in tab session storage groups these
             events for this visit. We never include calculator values, question text,
             email, full URLs or account IDs in these events. Closing the tab ends the
-            visit. Do Not Track and Global Privacy Control disable sending. These events
-            follow the hosting provider&apos;s runtime-log retention; exporting logs
-            creates a separate copy that the operator must delete after 30 days. This does
-            not measure returning users across visits.
+            visit. Do Not Track and Global Privacy Control disable sending. We keep these
+            events in private storage with a 30-day automatic expiry, processed during the
+            provider&apos;s daily cleanup. They also appear in short-lived service logs.
+            Any local export must be deleted after 30 days. This does not measure
+            returning users across visits.
           </li>
           <li>
             <strong>Abuse limits:</strong> to limit how many questions one device can ask,
@@ -95,7 +96,8 @@ export default function PrivacyPage() {
         <h2 className={h2}>Who processes it</h2>
         <ul className={ul}>
           <li>
-            <strong>Vercel</strong> hosts the website.
+            <strong>Vercel</strong> hosts the website and stores optional usage events
+            privately in the United States.
           </li>
           <li>
             <strong>Supabase</strong> stores the waitlist, sign-in accounts, saved answers
