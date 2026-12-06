@@ -8,7 +8,9 @@ Calculator start means the first field change; completion means the first valid 
 
 ## Generate a report
 
-Export the hosting provider's runtime log **messages** as JSONL for a bounded date range. Each line can be the JSON message itself or an object with `message` containing that JSON. Include both `console.log` and `console.error` so failures are not omitted. Deduplication uses server request IDs. Do not put logs into Git; delete exported logs after 30 days.
+For consented browser events, use `npm run export:usage -- --from YYYY-MM-DD --to YYYY-MM-DD --out usage.jsonl` with private Blob credentials in the process environment. The exporter accepts UTC windows up to 31 days, reads only the usage archive, excludes the documented QA session by default, and fails on incomplete or invalid records instead of writing a partial report. Override `--exclude-sessions UUID,UUID` when more QA sessions exist. Keep credentials and exports out of Git.
+
+For assistant pipeline latency, failures and token usage, export the hosting provider's runtime log **messages** as JSONL for the same bounded date range. Combine the usage archive with pipeline messages, avoiding duplicate browser events from runtime logs. Each line can be the JSON message itself or an object with `message` containing that JSON. Include both `console.log` and `console.error` so failures are not omitted. Deduplication uses server request IDs. Do not put logs into Git; delete exported logs after 30 days.
 
 ```sh
 npm run report:product -- --input /path/to/logs.jsonl --out /path/to/report.json
@@ -16,7 +18,7 @@ npm run report:product -- --input /path/to/logs.jsonl --out /path/to/report.json
 npm run report:product -- --input /path/to/logs.jsonl --model MODEL_ID --input-price INPUT_USD --output-price OUTPUT_USD
 ```
 
-Absent measurements remain `null`. Pricing applies only to the exact configured model. The report does not estimate embedding, hosting, tools, or unknown failed-request token usage. It withholds cost per answered request if any request lacks priced usage. Log retention/sampling is controlled by the hosting plan, so archive a complete window before it expires. Server logs are not a durable analytics database.
+Absent measurements remain `null`. Pricing applies only to the exact configured model. The report does not estimate embedding, hosting, tools, or unknown failed-request token usage. It withholds cost per answered request if any request lacks priced usage. Log retention/sampling is controlled by the hosting plan, so archive a complete window before it expires. Assistant pipeline logs are not a durable analytics database. Consented browser events are also archived privately in Vercel Blob with a 30-day TTL and daily expiry processing; storage failures are isolated from user flows and logged as usage_persist_failed.
 
 ## Questions this can answer
 
@@ -57,3 +59,9 @@ Before production release, run a real staged-provider outage drill with the actu
 ## UI references
 
 Reviewed [Radix Themes](https://github.com/radix-ui/themes) for consistent controls and [Vaul](https://github.com/emilkowalski/vaul) for interaction patterns. The implementation uses original CSS and existing components; no source was copied and no UI dependency was added. Motion is restrained and respects reduced-motion preferences. The landing-page W-2 is clearly marked as an example; no live refund or usage figures are invented.
+
+## Private usage archive
+
+The collector schedules a private archive write after the HTTP response using Next.js `after`. Every write is validated again, uses a unique object name and sets `ttlDays: 30`. Expiry is processed daily by the provider. No public read endpoint is added. The provider credentials remain server-side. Runtime messages distinguish archive success from failure without including storage URLs, credentials or error bodies. A 204 response means the event was accepted, not proof that the later archive write succeeded. Monitor `usage_persist_failed` alongside store quota; collection is best effort and must never block a calculator.
+
+The private store is `pikalo-consented-usage` in Vercel `iad1`. The QA session excluded by the exporter is `a5843fc5-e1c4-4ce5-965a-9d81e72bdd19`. Stored events still represent opt-in tab visits, not unique people or returning users. No genuine visitor results should be inferred from synthetic deployment checks.

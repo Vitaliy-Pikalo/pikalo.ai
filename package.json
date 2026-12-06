@@ -14,6 +14,7 @@
     "eval": "tsx evals/run.mts",
     "eval:assistant": "tsx evals/assistant.mts",
     "report:product": "tsx scripts/product-report.mts",
+    "export:usage": "tsx scripts/export-usage.mts",
     "service:answer": "tsx services/answer-api/server.mts",
     "service:mcp": "tsx services/mcp-calc/server.mts",
     "test:services": "vitest run tests/services.test.ts"
@@ -22,12 +23,18 @@
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
+    "@vercel/blob": "^2.9.0",
     "next": "16.4.5",
     "node-html-parser": "^9.0.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "zod": "^4.6.7",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
+  },
+  "overrides": {
+    "@vercel/cli-config": {
+      "zod": "$zod"
+    }
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.4",
